@@ -44,3 +44,7 @@ Flujo:
 ### Probar sin el sistema del profesor
 Con un inject de Node-RED publica `{"token":"PRUEBA123","temp":20,"hum":80}` en `examen/config/<HOSTNAME>`.
 Para forzar la alarma, pon `temp` por debajo de la temperatura real.
+
+**Sin placa:** la carpeta [`simulacion_ej2/`](simulacion_ej2/README.md) tiene:
+- el proyecto de Wokwi, con un ESP32-C3 simulado en el navegador;
+- un flujo de Node-RED que hace de servidor del profesor y valida cada mensaje.

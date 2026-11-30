@@ -356,19 +356,33 @@ Si es GET: `http.begin(url); int code = http.GET(); String r = http.getString();
 
 ---
 
-# Simulador del "servidor del profesor" en Node-RED (para probar el Ej2)
-1. `mqtt in` topic `examen/token/+` (salida: *a parsed JSON object*) → `debug`.
-2. Del mismo `mqtt in` → **function**:
-```js
-const host = msg.topic.split('/').pop();          // examen/token/<HOST> -> <HOST>
-msg.topic = 'examen/config/' + host;
-msg.payload = { token: 'PRUEBA123', temp: 25, hum: 60 };   // baja temp para forzar alarma
-return msg;
-```
-3. → `mqtt out` (topic vacío, para que use `msg.topic`).
-4. `mqtt in` `examen/envio/#` → `debug` para ver lo que publica la placa.
+# Simulador del "servidor del profesor" (para probar el Ej2)
+Ya está hecho en la carpeta `simulacion_ej2/`, con su README:
+- un flujo de Node-RED que responde al token y valida cada envío;
+- el proyecto de Wokwi (ESP32-C3 simulado).
 
-Si cambian los topics o los campos, cámbialos aquí igual que en el `.ino`.
+Usa `broker.hivemq.com` porque desde el broker de la UMA no se pueden leer `examen/token` ni `examen/envio`, y Wokwi no llega a `iot.ac.uma.es`.
+
+## Lo que se sabe del servidor REAL (observado el 30/11/2026)
+- Petición: `{"nombre":"..."}` en `examen/token/<HOST>`.
+- Respuesta en `examen/config/<HOST>`: `{"nombre":"<lo que mandaste>","token":"<12 caracteres aleatorios>","temp":25,"hum":80}`.
+  - El `.ino` ya la entiende: ignora el campo `nombre` que viene de vuelta.
+  - Con umbrales 25 °C y 80 % es fácil que salte la alarma por temperatura en el laboratorio. Es normal: entonces publica cada 5 s.
+- El servidor responde a cualquier nombre y guarda las peticiones. **Usa tu nombre real.**
+
+## Variante "v3" vista en el broker (por si te toca)
+Topic de respuesta: `examen/v3/conf/<HOST>`, con este formato:
+`{"alumno":"...","token":"...","t_max":26,"h_max":80,"ts_muestreo":10,"ts_envio":31,"modo":"normal","silencio_s":15}`
+
+Cambios en el `.ino`:
+
+| Qué | Cambio |
+|---|---|
+| Topics | `PREFIJO_TOPIC_CONFIG = "examen/v3/conf/"`. El de token y el de envío probablemente sean `examen/v3/...`: mira el enunciado. |
+| Petición | probablemente `CAMPO_PETICION = "alumno"` |
+| Umbrales | `CAMPO_TEMP = "t_max"; CAMPO_HUM = "h_max";` |
+| Tiempos (en **segundos**) | quita `const` a `PERIODO_MUESTREO_MS`/`PERIODO_ENVIO_MS` y en `procesa_mensaje()`: `if (json["ts_muestreo"].is<float>()) PERIODO_MUESTREO_MS = json["ts_muestreo"].as<float>()*1000; if (json["ts_envio"].is<float>()) PERIODO_ENVIO_MS = json["ts_envio"].as<float>()*1000;` |
+| `modo` / `silencio_s` | depende del enunciado. Por ejemplo, "silencio" puede significar no repetir la alarma durante `silencio_s` segundos: guarda `millis()` del último envío por alarma y no envíes otra hasta que pasen `silencio_s*1000` ms. |
 
 ---
 

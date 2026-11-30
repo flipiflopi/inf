@@ -9,9 +9,9 @@
 const String NOMBRE = "Ivan Perez";
 
 // >>> AJUSTAR: topics (se les añade el hostname al final)
-const String PREFIJO_TOPIC_TOKEN  = "infind/sim/examen/token/";   // WOKWI/simulador (en el examen: "examen/token/")
-const String PREFIJO_TOPIC_CONFIG = "infind/sim/examen/config/";  // WOKWI/simulador (en el examen: "examen/config/")
-const String PREFIJO_TOPIC_ENVIO  = "infind/sim/examen/envio/";   // WOKWI/simulador (en el examen: "examen/envio/")
+const String PREFIJO_TOPIC_TOKEN  = "infsim-7k3q/examen/token/";   // WOKWI/simulador (en el examen: "examen/token/")
+const String PREFIJO_TOPIC_CONFIG = "infsim-7k3q/examen/config/";  // WOKWI/simulador (en el examen: "examen/config/")
+const String PREFIJO_TOPIC_ENVIO  = "infsim-7k3q/examen/envio/";   // WOKWI/simulador (en el examen: "examen/envio/")
 
 // >>> AJUSTAR: campo del mensaje de petición de token
 const char* CAMPO_PETICION = "nombre";
@@ -41,10 +41,10 @@ const unsigned long REINTENTO_TOKEN_MS  = 5000;
 // >>> AJUSTAR: WiFi y broker
 const char* ssid        = "Wokwi-GUEST";   // WOKWI (en el examen: "infind")
 const char* password    = "";              // WOKWI (en el examen: "1518wifi")
-const char* mqtt_server = "iot.ac.uma.es";
+const char* mqtt_server = "broker.hivemq.com";  // WOKWI: broker publico (en el examen: "iot.ac.uma.es")
 const int   mqtt_port   = 1883;
-const char* mqtt_user   = "infind";
-const char* mqtt_pass   = "zancudo";
+const char* mqtt_user   = NULL;   // WOKWI: sin usuario (en el examen: "infind")
+const char* mqtt_pass   = NULL;   // WOKWI: sin clave (en el examen: "zancudo")
 
 WiFiClient   wClient;
 PubSubClient mqtt_client(wClient);
