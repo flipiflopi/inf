@@ -6,6 +6,7 @@ Soluciones preparadas para la prueba de conocimientos mínimos (GIERM, UMA).
 
 - [Guía del examen](docs/GUIA_EXAMEN_MINIMOS.pdf): plan de tiempo, los dos ejercicios, troubleshooting y chuleta.
 - [Tutorial Node-RED a mano (Ej1)](docs/TUTORIAL_NodeRED_a_mano_Ej1.pdf): cómo montar el flujo nodo a nodo.
+- **[Posibles cambios en el enunciado](VARIANTES_EXAMEN.md)**: otras codificaciones, topics, alarmas y formatos, y FreeRTOS con timer o cola, LWT, NTP, HTTP… con el código para adaptarse.
 
 ## Ejercicio 1 – Node-RED (msgpack)
 
@@ -19,7 +20,7 @@ Para importarlo: Menú ☰ → Import → pegar → Import → Deploy.
 - **Importa solo uno de los dos**, o desactiva el otro. Si no, cada alarma se publica dos veces.
 - Necesitas los nodos `node-red-node-msgpack` y `@flowfuse/node-red-dashboard` (Dashboard 2).
 - En el broker pon el usuario `infind` y la contraseña `zancudo`. Las credenciales no se importan.
-- Si te avisa de que algunos nodos ya existen, reemplázalos. No importes una copia del ui-base.
+- Si te avisa de que algunos nodos ya existen: **Ver nodos… → Importar seleccionado** sin tocar nada. Nunca «Importar copia» ni «reemplazar» el broker.
 - La chuleta para cuando algo falla está en el comentario "leer" del flujo principal: doble clic o pestaña Info.
 - El de respaldo solo funciona en el Node-RED donde se exportó, porque no incluye ui-base ni tema.
 
