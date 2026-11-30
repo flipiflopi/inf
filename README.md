@@ -2,6 +2,11 @@
 
 Soluciones preparadas para la prueba de conocimientos mínimos (GIERM, UMA).
 
+## Documentación
+
+- [Guía del examen](docs/GUIA_EXAMEN_MINIMOS.pdf): plan de tiempo, los dos ejercicios, troubleshooting y chuleta.
+- [Tutorial Node-RED a mano (Ej1)](docs/TUTORIAL_NodeRED_a_mano_Ej1.pdf): cómo montar el flujo nodo a nodo.
+
 ## Ejercicio 1 – Node-RED (msgpack)
 
 `examen_nodered_ej1_msgpack.json` → Menú ☰ → Import → pegar → Deploy.
