@@ -1,0 +1,364 @@
+[
+ {
+  "id": "jose_tab_d2",
+  "type": "tab",
+  "label": "Examen Jose (Dashboard 2)",
+  "disabled": false,
+  "info": "Copia del flujo de Jose con los nodos del dashboard antiguo (ui_*) cambiados a Dashboard 2 (ui-*). Misma logica."
+ },
+ {
+  "id": "f1_mqtt_in_d2",
+  "type": "mqtt in",
+  "z": "jose_tab_d2",
+  "name": "Suscribirme: iot/datos/zip",
+  "topic": "iot/datos/zip",
+  "qos": "0",
+  "datatype": "buffer",
+  "broker": "ec712872f3a99479",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 230,
+  "y": 920,
+  "wires": [
+   [
+    "f1_calc_size_d2"
+   ]
+  ]
+ },
+ {
+  "id": "f1_calc_size_d2",
+  "type": "change",
+  "z": "jose_tab_d2",
+  "name": "Guardo el tamaño del buffer",
+  "rules": [
+   {
+    "t": "set",
+    "p": "tamano_comprimido",
+    "pt": "msg",
+    "to": "payload.length",
+    "tot": "jsonata"
+   }
+  ],
+  "action": "",
+  "property": "",
+  "from": "",
+  "to": "",
+  "reg": false,
+  "x": 580,
+  "y": 920,
+  "wires": [
+   [
+    "f1_msgpack_d2"
+   ]
+  ]
+ },
+ {
+  "id": "f1_msgpack_d2",
+  "type": "msgpack",
+  "z": "jose_tab_d2",
+  "name": "",
+  "x": 820,
+  "y": 920,
+  "wires": [
+   [
+    "f1_logic_d2"
+   ]
+  ]
+ },
+ {
+  "id": "f1_logic_d2",
+  "type": "function",
+  "z": "jose_tab_d2",
+  "name": "Lógica, Tamaños y Alarma",
+  "func": "var obj = msg.payload;\n\n// calculo el tamaño una vez descomprimido, para ello, lo paso a string\nvar jsonString = JSON.stringify(obj);\nvar tamanyo_desc = jsonString.length;\nvar tamanyo_comprimido = msg.tamano_comprimido;\nmsg.tamano_descomprimido = tamanyo_desc;\n\n// formula: (1 - (comprimido / original)) * 100\nvar ratio = 0;\nif (tamanyo_desc > 0)\n{\n ratio = (1 - (tamanyo_comprimido / tamanyo_desc)) * 100;\n}\n// redondeo a 2 decimales\nmsg.porcentaje_compresion = parseFloat(ratio.toFixed(2));\n\n// temperatura y alarma\nvar temp = obj.medidas.t;\n//flow.set(\"saf\", temp);\nvar umbral = flow.get(\"umbral_alarma\") || 30;\n// pongo || 30 por si no se pusiese umbral\n\nmsg.payload = temp;\n\n// compruebo alarma\nif (temp > umbral)\n{\n msg.alarma_activa = true;\n msg.texto_alarma = \"ALARMA: \" + temp + \"°C (Umbral: \" + umbral + \")\";\n} else {\n msg.alarma_activa = false;\n msg.texto_alarma = \"Estado Normal\";\n}\n\nreturn msg;",
+  "outputs": 1,
+  "timeout": "",
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1030,
+  "y": 920,
+  "wires": [
+   [
+    "f1_ui_gauge_d2",
+    "f1_ui_text_comp_d2",
+    "f1_ui_text_alarm_d2",
+    "f1_switch_alarm_d2"
+   ]
+  ]
+ },
+ {
+  "id": "f1_ui_slider_d2",
+  "z": "jose_tab_d2",
+  "x": 400,
+  "y": 1080,
+  "type": "ui-slider",
+  "group": "jose_group_d2",
+  "name": "Selector Umbral",
+  "label": "Umbral de Alarma (°C)",
+  "tooltip": "",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "passthru": true,
+  "outs": "end",
+  "topic": "topic",
+  "topicType": "msg",
+  "thumbLabel": "true",
+  "showTicks": "always",
+  "min": "0",
+  "max": "100",
+  "step": "1",
+  "className": "",
+  "iconPrepend": "",
+  "iconAppend": "",
+  "color": "",
+  "colorTrack": "",
+  "colorThumb": "",
+  "showTextField": true,
+  "wires": [
+   [
+    "d4e94d4713aac19e_d2"
+   ]
+  ]
+ },
+ {
+  "id": "f1_ui_gauge_d2",
+  "z": "jose_tab_d2",
+  "x": 1310,
+  "y": 880,
+  "type": "ui-gauge",
+  "name": "",
+  "group": "jose_group_d2",
+  "order": 1,
+  "value": "payload",
+  "valueType": "msg",
+  "width": 3,
+  "height": 3,
+  "gtype": "gauge-half",
+  "gstyle": "needle",
+  "title": "Temperatura",
+  "alwaysShowTitle": false,
+  "units": "°C",
+  "icon": "",
+  "prefix": "",
+  "suffix": "",
+  "segments": [
+   {
+    "from": "0",
+    "color": "#00b500",
+    "text": "",
+    "textType": "label"
+   },
+   {
+    "from": "25",
+    "color": "#e6e600",
+    "text": "",
+    "textType": "label"
+   },
+   {
+    "from": "35",
+    "color": "#ca3838",
+    "text": "",
+    "textType": "label"
+   }
+  ],
+  "min": 0,
+  "max": 50,
+  "sizeThickness": 16,
+  "sizeGap": 4,
+  "sizeKeyThickness": 8,
+  "styleRounded": true,
+  "styleGlow": false,
+  "className": "",
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "f1_ui_text_comp_d2",
+  "z": "jose_tab_d2",
+  "x": 1310,
+  "y": 920,
+  "type": "ui-text",
+  "group": "jose_group_d2",
+  "order": 2,
+  "width": 6,
+  "height": 1,
+  "name": "",
+  "label": "Compresión:",
+  "format": "{{msg.porcentaje_compresion}}",
+  "value": "porcentaje_compresion",
+  "valueType": "msg",
+  "layout": "row-spread",
+  "style": false,
+  "font": "",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "wires": []
+ },
+ {
+  "id": "f1_ui_text_alarm_d2",
+  "z": "jose_tab_d2",
+  "x": 1300,
+  "y": 960,
+  "type": "ui-text",
+  "group": "jose_group_d2",
+  "order": 4,
+  "width": 6,
+  "height": 1,
+  "name": "",
+  "label": "Estado:",
+  "format": "{{msg.texto_alarma}}",
+  "value": "texto_alarma",
+  "valueType": "msg",
+  "layout": "row-spread",
+  "style": false,
+  "font": "",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "wires": []
+ },
+ {
+  "id": "f1_switch_alarm_d2",
+  "type": "switch",
+  "z": "jose_tab_d2",
+  "name": "¿Ha saltado la alarma?",
+  "property": "alarma_activa",
+  "propertyType": "msg",
+  "rules": [
+   {
+    "t": "true"
+   }
+  ],
+  "checkall": "true",
+  "repair": false,
+  "outputs": 1,
+  "x": 1350,
+  "y": 1020,
+  "wires": [
+   [
+    "f1_mqtt_alert_d2"
+   ]
+  ]
+ },
+ {
+  "id": "f1_mqtt_alert_d2",
+  "type": "mqtt out",
+  "z": "jose_tab_d2",
+  "name": "publico en: iot/alertas",
+  "topic": "iot/alertas",
+  "qos": "",
+  "retain": "",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "ec712872f3a99479",
+  "x": 1480,
+  "y": 1140,
+  "wires": []
+ },
+ {
+  "id": "a0441f51e57908f3_d2",
+  "z": "jose_tab_d2",
+  "x": 870,
+  "y": 1080,
+  "type": "ui-text",
+  "group": "jose_group_d2",
+  "order": 2,
+  "width": 6,
+  "height": 1,
+  "name": "",
+  "label": "Umbral de alarma: ",
+  "format": "{{msg.payload}}",
+  "value": "payload",
+  "valueType": "msg",
+  "layout": "row-spread",
+  "style": false,
+  "font": "",
+  "fontSize": 16,
+  "color": "#717171",
+  "wrapText": false,
+  "className": "",
+  "wires": []
+ },
+ {
+  "id": "d4e94d4713aac19e_d2",
+  "type": "function",
+  "z": "jose_tab_d2",
+  "name": "function 1",
+  "func": "flow.set(\"umbral_alarma\", msg.payload);\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 600,
+  "y": 1080,
+  "wires": [
+   [
+    "a0441f51e57908f3_d2"
+   ]
+  ]
+ },
+ {
+  "id": "jose_group_d2",
+  "type": "ui-group",
+  "name": "Valores",
+  "page": "jose_page_d2",
+  "width": 6,
+  "height": 1,
+  "order": 1,
+  "showTitle": true,
+  "className": "",
+  "visible": true,
+  "disabled": false,
+  "groupType": "default"
+ },
+ {
+  "id": "jose_page_d2",
+  "type": "ui-page",
+  "name": "Examen Jose",
+  "ui": "2199050df5addad0",
+  "path": "/examen-jose",
+  "icon": "home",
+  "layout": "grid",
+  "theme": "9f97442a188a5d82",
+  "breakpoints": [
+   {
+    "name": "Default",
+    "px": 0,
+    "cols": 3
+   },
+   {
+    "name": "Tablet",
+    "px": 576,
+    "cols": 6
+   },
+   {
+    "name": "Small Desktop",
+    "px": 768,
+    "cols": 9
+   },
+   {
+    "name": "Desktop",
+    "px": 1024,
+    "cols": 12
+   }
+  ],
+  "order": 10,
+  "className": "",
+  "visible": "true",
+  "disabled": "false"
+ }
+]

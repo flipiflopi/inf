@@ -9,13 +9,19 @@ Soluciones preparadas para la prueba de conocimientos mínimos (GIERM, UMA).
 
 ## Ejercicio 1 – Node-RED (msgpack)
 
-`examen_nodered_ej1_msgpack.json` → Menú ☰ → Import → pegar → Deploy.
+| Archivo | Qué es |
+|---|---|
+| `NODERED DEFINITIVO .json` | **Flujo principal**, probado con datos reales. Topics `iot/datos/zip` → `iot/alertas`. Página `/dashboard/examen` |
+| `examen_Jose_DASHBOARD2.json` | De respaldo: el flujo del examen del año pasado convertido a Dashboard 2. Página `/dashboard/examen-jose` |
 
-- Nodos necesarios: `node-red-node-msgpack` y `@flowfuse/node-red-dashboard` (Dashboard 2).
-- En el **mqtt in** pon el topic `iot/datos/zip` y la salida **a Buffer**.
-- En el **mqtt out** de la alarma pon el topic `iot/alertas`.
-- En el nodo broker pon el usuario `infind` y la contraseña `zancudo`. Al importar no se cargan las credenciales.
-- Dashboard: `https://<tu-node-red>/dashboard/examen`.
+Para importarlo: Menú ☰ → Import → pegar → Import → Deploy.
+
+- **Importa solo uno de los dos**, o desactiva el otro. Si no, cada alarma se publica dos veces.
+- Necesitas los nodos `node-red-node-msgpack` y `@flowfuse/node-red-dashboard` (Dashboard 2).
+- En el broker pon el usuario `infind` y la contraseña `zancudo`. Las credenciales no se importan.
+- Si te avisa de que algunos nodos ya existen, reemplázalos. No importes una copia del ui-base.
+- La chuleta para cuando algo falla está en el comentario "leer" del flujo principal: doble clic o pestaña Info.
+- El de respaldo solo funciona en el Node-RED donde se exportó, porque no incluye ui-base ni tema.
 
 ## Ejercicio 2 – ESP32-C3 + FreeRTOS + DHT11 + MQTT
 

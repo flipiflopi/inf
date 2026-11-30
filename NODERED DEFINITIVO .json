@@ -1,0 +1,1000 @@
+[
+    {
+        "id": "1026c3c7d044c395",
+        "type": "tab",
+        "label": "Examen Ej1 msgpack",
+        "disabled": false,
+        "info": "# CHULETA EJERCICIO 1 (léeme en la pestaña Info o con doble clic)\n\n## Al importar\n1. Menú ☰ → Import → pegar el .json → Import.\n   - Si dice que algunos nodos ya existen (broker, dashboard, tema): elige **importar solo los nuevos / reemplazar**, NUNCA \"importar copia\" del ui-base (tendrías 2 dashboards).\n2. Paleta (☰ → Manage palette → Install): `node-red-node-msgpack` y `@flowfuse/node-red-dashboard`.\n3. Doble clic en el nodo **mqtt in** → lápiz del Server → pestaña **Security**: usuario `infind`, contraseña `zancudo` (al importar NO viajan). Server `iot.ac.uma.es`, puerto `1883`.\n4. **Deploy**. Dashboard: `https://<tu-node-red>/dashboard/examen`.\n\n## Lo que hay que REVISAR con el enunciado (lo único que puede cambiar)\n| Qué | Nodo | Valor actual |\n|---|---|---|\n| Topic de los datos | mqtt in \"Datos comprimidos\" | `iot/datos/zip` |\n| Topic de las alertas | mqtt out \"Alerta\" | `iot/alertas` |\n| Campo de la temperatura | change \"Extraer Temperatura\" | `msg.payload.medidas.t` |\n| Campo de la humedad (opcional) | change \"Extraer Humedad\" | `msg.payload.medidas.h` |\n| Umbral inicial | inject \"Umbral inicial 30\" | 30 |\n| Codificación | nodo \"msgpack (decodificar)\" | msgpack |\n\nPara saber la ruta exacta de un campo: debug \"2 decodificado\" → pasa el ratón por el campo → icono **Copy path** → pégalo en el change.\n\n## Si algo no funciona\n- **mqtt in pone \"connecting\"/\"disconnected\"** → credenciales del broker (paso 3) o servidor/puerto mal.\n- **mqtt in \"connected\" pero el debug \"1 buffer\" no muestra nada** → topic mal escrito. Para explorar pon temporalmente `iot/#` y mira qué topics llegan. Los datos llegan cada ~30 s: espera.\n- **Aviso \"No llega un Buffer\"** (en Guardar tamaño binario) → mqtt in → Output: **a Buffer**.\n- **msgpack da error o un buffer raro** → no es msgpack. Si en debug 1 ves texto `{...}`, es JSON: cambia msgpack por un nodo **json**. Si es CBOR, instala `cbor-x` y usa una function.\n- **Gauge/gráfica sin datos** (pero debug 2 sí tiene datos) → ruta del campo mal en \"Extraer Temperatura\".\n- **Compresión negativa o rara** → el tamaño binario no es del Buffer (revisa a Buffer) o los datos no venían comprimidos.\n- **La alarma no salta** → pestaña Context Data (icono de la base de datos, barra derecha) → Global → ⟳ → debe existir `umbral`. Si no: pulsa el inject \"Umbral inicial\" o mueve el slider. El switch compara `>` (supera) con `global.umbral`.\n- **Nada en el debug de la alerta** → mira el debug \"4 alerta enviada\"; si sale ahí pero no en el broker, revisa el topic del mqtt out.\n- **Cannot GET /dashboard** → falta instalar @flowfuse/node-red-dashboard o no has hecho Deploy.\n- **Dashboard no se actualiza** pero los debug sí → nodos ui en otro grupo/página o ruta de campo mal.\n- Tras cambiar algo: siempre **Deploy**.\n\n## Enunciado → nodo\n1. Suscripción al topic (Buffer) → mqtt in.\n2. Descompresión msgpack → msgpack (decodificar).\n3. Extraer temperatura `t` y mostrarla → Extraer Temperatura → gauge + gráfica.\n4. % compresión = (1 − comprimido/descomprimido)·100 → Guardar tamaño binario (msg.tamanos.binario = msg.payload.length) + Tamaño JSON y % (JSON.stringify → longitud) → gauge y texto.\n5. Alarma: slider de umbral (global/flow) → switch `>` en cada temperatura → mqtt out `iot/alertas` + texto en el dashboard.\n6. Dashboard: temperatura, %, estado alarma, entrada del umbral.\n"
+    },
+    {
+        "id": "17149f2edbc34580",
+        "type": "comment",
+        "z": "1026c3c7d044c395",
+        "name": "leer",
+        "info": "# CHULETA EJERCICIO 1 (léeme en la pestaña Info o con doble clic)\n\n## Al importar\n1. Menú ☰ → Import → pegar el .json → Import.\n   - Si dice que algunos nodos ya existen (broker, dashboard, tema): elige **importar solo los nuevos / reemplazar**, NUNCA \"importar copia\" del ui-base (tendrías 2 dashboards).\n2. Paleta (☰ → Manage palette → Install): `node-red-node-msgpack` y `@flowfuse/node-red-dashboard`.\n3. Doble clic en el nodo **mqtt in** → lápiz del Server → pestaña **Security**: usuario `infind`, contraseña `zancudo` (al importar NO viajan). Server `iot.ac.uma.es`, puerto `1883`.\n4. **Deploy**. Dashboard: `https://<tu-node-red>/dashboard/examen`.\n\n## Lo que hay que REVISAR con el enunciado (lo único que puede cambiar)\n| Qué | Nodo | Valor actual |\n|---|---|---|\n| Topic de los datos | mqtt in \"Datos comprimidos\" | `iot/datos/zip` |\n| Topic de las alertas | mqtt out \"Alerta\" | `iot/alertas` |\n| Campo de la temperatura | change \"Extraer Temperatura\" | `msg.payload.medidas.t` |\n| Campo de la humedad (opcional) | change \"Extraer Humedad\" | `msg.payload.medidas.h` |\n| Umbral inicial | inject \"Umbral inicial 30\" | 30 |\n| Codificación | nodo \"msgpack (decodificar)\" | msgpack |\n\nPara saber la ruta exacta de un campo: debug \"2 decodificado\" → pasa el ratón por el campo → icono **Copy path** → pégalo en el change.\n\n## Si algo no funciona\n- **mqtt in pone \"connecting\"/\"disconnected\"** → credenciales del broker (paso 3) o servidor/puerto mal.\n- **mqtt in \"connected\" pero el debug \"1 buffer\" no muestra nada** → topic mal escrito. Para explorar pon temporalmente `iot/#` y mira qué topics llegan. Los datos llegan cada ~30 s: espera.\n- **Aviso \"No llega un Buffer\"** (en Guardar tamaño binario) → mqtt in → Output: **a Buffer**.\n- **msgpack da error o un buffer raro** → no es msgpack. Si en debug 1 ves texto `{...}`, es JSON: cambia msgpack por un nodo **json**. Si es CBOR, instala `cbor-x` y usa una function.\n- **Gauge/gráfica sin datos** (pero debug 2 sí tiene datos) → ruta del campo mal en \"Extraer Temperatura\".\n- **Compresión negativa o rara** → el tamaño binario no es del Buffer (revisa a Buffer) o los datos no venían comprimidos.\n- **La alarma no salta** → pestaña Context Data (icono de la base de datos, barra derecha) → Global → ⟳ → debe existir `umbral`. Si no: pulsa el inject \"Umbral inicial\" o mueve el slider. El switch compara `>` (supera) con `global.umbral`.\n- **Nada en el debug de la alerta** → mira el debug \"4 alerta enviada\"; si sale ahí pero no en el broker, revisa el topic del mqtt out.\n- **Cannot GET /dashboard** → falta instalar @flowfuse/node-red-dashboard o no has hecho Deploy.\n- **Dashboard no se actualiza** pero los debug sí → nodos ui en otro grupo/página o ruta de campo mal.\n- Tras cambiar algo: siempre **Deploy**.\n\n## Enunciado → nodo\n1. Suscripción al topic (Buffer) → mqtt in.\n2. Descompresión msgpack → msgpack (decodificar).\n3. Extraer temperatura `t` y mostrarla → Extraer Temperatura → gauge + gráfica.\n4. % compresión = (1 − comprimido/descomprimido)·100 → Guardar tamaño binario (msg.tamanos.binario = msg.payload.length) + Tamaño JSON y % (JSON.stringify → longitud) → gauge y texto.\n5. Alarma: slider de umbral (global/flow) → switch `>` en cada temperatura → mqtt out `iot/alertas` + texto en el dashboard.\n6. Dashboard: temperatura, %, estado alarma, entrada del umbral.\n",
+        "x": 1110,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "7bd8156a51dc8769",
+        "type": "mqtt in",
+        "z": "1026c3c7d044c395",
+        "name": "Datos comprimidos",
+        "topic": "iot/datos/zip",
+        "qos": "2",
+        "datatype": "buffer",
+        "broker": "ec712872f3a99479",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 180,
+        "wires": [
+            [
+                "aa7e1ef10e8649e6",
+                "f467caaa6ae46a67"
+            ]
+        ]
+    },
+    {
+        "id": "aa7e1ef10e8649e6",
+        "type": "debug",
+        "z": "1026c3c7d044c395",
+        "name": "1 buffer recibido",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "f467caaa6ae46a67",
+        "type": "function",
+        "z": "1026c3c7d044c395",
+        "name": "Guardar tamaño binario",
+        "func": "if (!Buffer.isBuffer(msg.payload)) {\n    node.warn(\"No llega un Buffer: pon el MQTT in en 'a Buffer'\");\n    return null;\n}\nmsg.tamanos = { binario: msg.payload.length };\nnode.status({ text: \"binario: \" + msg.tamanos.binario + \" B\" });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 180,
+        "wires": [
+            [
+                "7814464bd3915e0a"
+            ]
+        ]
+    },
+    {
+        "id": "7814464bd3915e0a",
+        "type": "msgpack",
+        "z": "1026c3c7d044c395",
+        "name": "msgpack (decodificar)",
+        "property": "payload",
+        "x": 620,
+        "y": 180,
+        "wires": [
+            [
+                "62d7ada97a2c8e44",
+                "5eb77b868a4bcae0"
+            ]
+        ]
+    },
+    {
+        "id": "62d7ada97a2c8e44",
+        "type": "debug",
+        "z": "1026c3c7d044c395",
+        "name": "2 decodificado",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 840,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "5eb77b868a4bcae0",
+        "type": "function",
+        "z": "1026c3c7d044c395",
+        "name": "Tamaño JSON y % compresión",
+        "func": "const cadenaJSON = JSON.stringify(msg.payload);\nmsg.tamanos.json = Buffer.byteLength(cadenaJSON, \"utf8\");\nmsg.tamanos.compresion = (1 - msg.tamanos.binario / msg.tamanos.json) * 100;\nnode.status({ text: msg.tamanos.binario + \" B -> \" + msg.tamanos.json + \" B (\" + msg.tamanos.compresion.toFixed(1) + \" %)\" });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 870,
+        "y": 180,
+        "wires": [
+            [
+                "354b7b0f30f1ea5a",
+                "1fa2bb951cd9f724",
+                "4710253d70f95bcf",
+                "177b41c0a4a714e4",
+                "34b13e2994e6e93e"
+            ]
+        ]
+    },
+    {
+        "id": "354b7b0f30f1ea5a",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "Extraer Temperatura",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.medidas.t",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "temperatura",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1160,
+        "y": 180,
+        "wires": [
+            [
+                "42c3c98a144bc916",
+                "6d43ad7aba3ebf00",
+                "c83c5146351b4f1b"
+            ]
+        ]
+    },
+    {
+        "id": "1fa2bb951cd9f724",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "Extraer Humedad",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.medidas.h",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "humedad",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1150,
+        "y": 240,
+        "wires": [
+            [
+                "a49f7270051eddc3",
+                "6d43ad7aba3ebf00"
+            ]
+        ]
+    },
+    {
+        "id": "42c3c98a144bc916",
+        "type": "ui-gauge",
+        "z": "1026c3c7d044c395",
+        "name": "Temperatura",
+        "group": "8cabf4ecc5a4095f",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Temperatura",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "ºC",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "25",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "35",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "50",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 1400,
+        "y": 160,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6d43ad7aba3ebf00",
+        "type": "ui-chart",
+        "z": "1026c3c7d044c395",
+        "group": "8cabf4ecc5a4095f",
+        "name": "Gráfica",
+        "label": "Temperatura y humedad",
+        "order": 3,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 6,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1390,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a49f7270051eddc3",
+        "type": "ui-gauge",
+        "z": "1026c3c7d044c395",
+        "name": "Humedad",
+        "group": "8cabf4ecc5a4095f",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Humedad",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "60",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "80",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 1390,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4710253d70f95bcf",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "Texto tamaños",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "\"Binario: \" & tamanos.binario & \" B · JSON: \" & tamanos.json & \" B · Compresión: \" & $round(tamanos.compresion,1) & \" %\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1140,
+        "y": 340,
+        "wires": [
+            [
+                "42fe82a11865af5a"
+            ]
+        ]
+    },
+    {
+        "id": "42fe82a11865af5a",
+        "type": "ui-text",
+        "z": "1026c3c7d044c395",
+        "group": "53b393f78c207fab",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Tamaños",
+        "label": "Tamaños",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1370,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "177b41c0a4a714e4",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "% Compresión",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$round(tamanos.compresion,1)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1140,
+        "y": 380,
+        "wires": [
+            [
+                "4d4754011261b74b"
+            ]
+        ]
+    },
+    {
+        "id": "4d4754011261b74b",
+        "type": "ui-gauge",
+        "z": "1026c3c7d044c395",
+        "name": "Compresión",
+        "group": "53b393f78c207fab",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-34",
+        "gstyle": "needle",
+        "title": "Compresión",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "20",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "40",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 1370,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "34b13e2994e6e93e",
+        "type": "function",
+        "z": "1026c3c7d044c395",
+        "name": "fecha/hora",
+        "func": "var semana = [\"Domingo\", \"Lunes\", \"Martes\", \"Miércoles\", \"Jueves\", \"Viernes\", \"Sábado\"];\nvar ahora = new Date();\nmsg.payload = semana[ahora.getDay()] + \", \"\n            + ahora.toLocaleString('es-ES', { timeZone: 'Europe/Madrid', hour12: false });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 420,
+        "wires": [
+            [
+                "f33bd8748f5ab1bd"
+            ]
+        ]
+    },
+    {
+        "id": "f33bd8748f5ab1bd",
+        "type": "ui-text",
+        "z": "1026c3c7d044c395",
+        "group": "8cabf4ecc5a4095f",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "Última actualización",
+        "label": "Última actualización",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1390,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "bb0fd78aae06fd34",
+        "type": "inject",
+        "z": "1026c3c7d044c395",
+        "name": "Umbral inicial 30",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "30",
+        "payloadType": "num",
+        "x": 1130,
+        "y": 520,
+        "wires": [
+            [
+                "a658e5f01b49ed5d",
+                "6f8f3cb577eb4294"
+            ]
+        ]
+    },
+    {
+        "id": "a658e5f01b49ed5d",
+        "type": "ui-slider",
+        "z": "1026c3c7d044c395",
+        "group": "ab7b2b039e3aaa24",
+        "name": "Slider umbral",
+        "label": "Umbral de alarma (ºC)",
+        "tooltip": "",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "thumbLabel": "true",
+        "showTicks": "always",
+        "min": 0,
+        "max": "50",
+        "step": "0.5",
+        "className": "",
+        "iconPrepend": "",
+        "iconAppend": "",
+        "color": "",
+        "colorTrack": "",
+        "colorThumb": "",
+        "showTextField": true,
+        "x": 1350,
+        "y": 560,
+        "wires": [
+            [
+                "6f8f3cb577eb4294"
+            ]
+        ]
+    },
+    {
+        "id": "6f8f3cb577eb4294",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "Guardar umbral (global y flow)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "umbral",
+                "pt": "global",
+                "to": "payload",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "umbral",
+                "pt": "flow",
+                "to": "payload",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1610,
+        "y": 520,
+        "wires": [
+            [
+                "82486b7f3fdfb7db"
+            ]
+        ]
+    },
+    {
+        "id": "82486b7f3fdfb7db",
+        "type": "ui-text",
+        "z": "1026c3c7d044c395",
+        "group": "ab7b2b039e3aaa24",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Umbral actual",
+        "label": "Umbral actual",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1850,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "c83c5146351b4f1b",
+        "type": "switch",
+        "z": "1026c3c7d044c395",
+        "name": "¿T > umbral?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "gt",
+                "v": "umbral",
+                "vt": "global"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 1650,
+        "y": 180,
+        "wires": [
+            [
+                "aff05471a1f0877f",
+                "323642daaa22f0a5"
+            ],
+            [
+                "2a9ae7b820efe6ec"
+            ]
+        ]
+    },
+    {
+        "id": "aff05471a1f0877f",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "Mensaje alerta",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"alarma\": true, \"temperatura\": payload, \"umbral\": $globalContext(\"umbral\"), \"fecha\": $now()}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1860,
+        "y": 140,
+        "wires": [
+            [
+                "45fc0195812a7c31",
+                "cf542f29a9e1f907"
+            ]
+        ]
+    },
+    {
+        "id": "45fc0195812a7c31",
+        "type": "mqtt out",
+        "z": "1026c3c7d044c395",
+        "name": "Alerta",
+        "topic": "iot/alertas",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ec712872f3a99479",
+        "x": 2060,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "cf542f29a9e1f907",
+        "type": "debug",
+        "z": "1026c3c7d044c395",
+        "name": "4 alerta enviada",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2090,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "323642daaa22f0a5",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "Texto ALARMA",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "\"⚠ ALARMA: \" & payload & \" ºC > \" & $globalContext(\"umbral\") & \" ºC\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1860,
+        "y": 200,
+        "wires": [
+            [
+                "0ff4813e3094f3b9"
+            ]
+        ]
+    },
+    {
+        "id": "2a9ae7b820efe6ec",
+        "type": "change",
+        "z": "1026c3c7d044c395",
+        "name": "Texto normal",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "\"Normal: \" & payload & \" ºC ≤ \" & $globalContext(\"umbral\") & \" ºC\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1860,
+        "y": 240,
+        "wires": [
+            [
+                "0ff4813e3094f3b9"
+            ]
+        ]
+    },
+    {
+        "id": "0ff4813e3094f3b9",
+        "type": "ui-text",
+        "z": "1026c3c7d044c395",
+        "group": "ab7b2b039e3aaa24",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Estado alarma",
+        "label": "Estado alarma",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 2080,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "ec712872f3a99479",
+        "type": "mqtt-broker",
+        "name": "iot UMA prueba examen",
+        "broker": "iot.ac.uma.es",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "8cabf4ecc5a4095f",
+        "type": "ui-group",
+        "name": "Datos",
+        "page": "64a501394fcd0d04",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "53b393f78c207fab",
+        "type": "ui-group",
+        "name": "Compresión",
+        "page": "64a501394fcd0d04",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "ab7b2b039e3aaa24",
+        "type": "ui-group",
+        "name": "Alarma",
+        "page": "64a501394fcd0d04",
+        "width": 6,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "64a501394fcd0d04",
+        "type": "ui-page",
+        "name": "Examen",
+        "ui": "2199050df5addad0",
+        "path": "/examen",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "9f97442a188a5d82",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "2199050df5addad0",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "9f97442a188a5d82",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "58df0778b59ef888",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-msgpack": "1.2.1",
+            "@flowfuse/node-red-dashboard": "1.32.0"
+        }
+    }
+]
