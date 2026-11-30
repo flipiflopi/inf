@@ -1,3 +1,5 @@
 build/
 *.bin
 *.elf
+examen_esp32_explicado/
+examen_esp32_dht11_mqtt/
