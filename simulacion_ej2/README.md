@@ -7,6 +7,8 @@ Wokwi (ESP32-C3 + DHT22 simulados) ──MQTT──► broker.hivemq.com ◄─�
         pide token, mide, publica                                    responde token + umbrales y VALIDA los envíos
 ```
 
+> **Estado (30/11/2026):** el simulador de Node-RED está probado de principio a fin con una placa falsa en Python (sección final). En Wokwi el `.ino` compila y conecta a la WiFi, pero la conexión MQTT desde la versión gratuita da `rc=-4` (timeout), tanto con el broker de la UMA como con HiveMQ: es un límite de la pasarela de red de Wokwi. Si te pasa, prueba con la placa falsa en Python.
+
 ## Por qué no usa el broker de la UMA
 - Con el usuario `infind`, el broker `iot.ac.uma.es` **no deja leer** `examen/token/...` ni `examen/envio/...`. Solo el profesor los ve.
 - Wokwi **no llega** a `iot.ac.uma.es`. La WiFi funciona, pero MQTT da `rc=-4` (timeout).
