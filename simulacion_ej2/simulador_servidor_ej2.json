@@ -1,0 +1,615 @@
+[
+  {
+    "id": "sim2tab000000001",
+    "type": "tab",
+    "label": "Simulador servidor Ej2",
+    "disabled": false,
+    "info": "# SIMULADOR DEL SERVIDOR DEL PROFESOR (Ej2)\n\n**IMPORTANTE:** el broker NO deja leer `examen/token/...` ni `examen/envio/...` con el usuario infind (solo el profesor los ve).\nPor eso el simulador usa topics propios: `infind/sim/examen/token|config|envio/<HOSTNAME>`.\nPara probar, pon en el .ino: `PREFIJO_TOPIC_TOKEN = \"infind/sim/examen/token/\"` (igual config y envio).\n**En el examen vuelve a poner `examen/...`.**\nEl servidor real del profesor responde en `examen/config/<HOST>` con `{\"nombre\",\"token\",\"temp\":25,\"hum\":80}`.\n\nHace de \"sistema del profesor\" para probar el .ino sin el examen real:\n\n1. Escucha `infind/sim/examen/token/+`. Si la petición trae `\"nombre\"` igual a **NOMBRE PERMITIDO** (nodo \"Config simulador\"), responde en `infind/sim/examen/config/<HOSTNAME>` con `{\"nombre\",\"token\",\"temp\",\"hum\"}`.\n   - Solo responde a TU nombre para no mandar tokens falsos a otros alumnos del broker compartido. Pon `*` para responder a todos.\n2. Escucha `infind/sim/examen/envio/+` y **valida** cada mensaje:\n   - JSON válido, campos `token`, `sensor.temp`, `sensor.hum`, `nombre`, `MAC`, `IP`, `alarma` con el tipo correcto.\n   - token = el que se le dio.\n   - `alarma` coherente: `temp > umbral_temp || hum > umbral_hum`.\n   - Tiempo desde el mensaje anterior: ~5 s si hay alarma, ~30 s si no.\n3. Dashboard: `/dashboard/simulador-ej2`. Ahí cambias los umbrales y reenvías la config.\n\nSi cambian los topics o los campos en el examen, cámbialos en el nodo \"Config simulador\" (y en el .ino).\n"
+  },
+  {
+    "id": "sim2n00000000001",
+    "type": "comment",
+    "z": "sim2tab000000001",
+    "name": "LEEME: qué hace el simulador (doble clic)",
+    "info": "# SIMULADOR DEL SERVIDOR DEL PROFESOR (Ej2)\n\n**IMPORTANTE:** el broker NO deja leer `examen/token/...` ni `examen/envio/...` con el usuario infind (solo el profesor los ve).\nPor eso el simulador usa topics propios: `infind/sim/examen/token|config|envio/<HOSTNAME>`.\nPara probar, pon en el .ino: `PREFIJO_TOPIC_TOKEN = \"infind/sim/examen/token/\"` (igual config y envio).\n**En el examen vuelve a poner `examen/...`.**\nEl servidor real del profesor responde en `examen/config/<HOST>` con `{\"nombre\",\"token\",\"temp\":25,\"hum\":80}`.\n\nHace de \"sistema del profesor\" para probar el .ino sin el examen real:\n\n1. Escucha `infind/sim/examen/token/+`. Si la petición trae `\"nombre\"` igual a **NOMBRE PERMITIDO** (nodo \"Config simulador\"), responde en `infind/sim/examen/config/<HOSTNAME>` con `{\"nombre\",\"token\",\"temp\",\"hum\"}`.\n   - Solo responde a TU nombre para no mandar tokens falsos a otros alumnos del broker compartido. Pon `*` para responder a todos.\n2. Escucha `infind/sim/examen/envio/+` y **valida** cada mensaje:\n   - JSON válido, campos `token`, `sensor.temp`, `sensor.hum`, `nombre`, `MAC`, `IP`, `alarma` con el tipo correcto.\n   - token = el que se le dio.\n   - `alarma` coherente: `temp > umbral_temp || hum > umbral_hum`.\n   - Tiempo desde el mensaje anterior: ~5 s si hay alarma, ~30 s si no.\n3. Dashboard: `/dashboard/simulador-ej2`. Ahí cambias los umbrales y reenvías la config.\n\nSi cambian los topics o los campos en el examen, cámbialos en el nodo \"Config simulador\" (y en el .ino).\n",
+    "x": 210,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000002",
+    "type": "inject",
+    "z": "sim2tab000000001",
+    "name": "Config simulador (>>> AJUSTAR dentro)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.2,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 200,
+    "y": 100,
+    "wires": [
+      [
+        "sim2n00000000003"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000003",
+    "type": "function",
+    "z": "sim2tab000000001",
+    "name": "Config simulador",
+    "func": "// >>> AJUSTAR: configuración del simulador\nflow.set('sim', {\n    nombre_permitido: '*',               // '*' = responder a todos (los topics infind/sim/ son solo tuyos)\n    token: 'PRUEBA123',\n    umbral_temp: flow.get('sim')?.umbral_temp ?? 25,\n    umbral_hum:  flow.get('sim')?.umbral_hum  ?? 60,\n    campo_peticion: 'nombre',\n    prefijo_config: 'infind/sim/examen/config/',\n    tolerancia_s: 2\n});\nnode.status({fill:'green', shape:'dot', text:'config cargada'});\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 100,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sim2n00000000004",
+    "type": "mqtt in",
+    "z": "sim2tab000000001",
+    "name": "Peticiones de token",
+    "topic": "infind/sim/examen/token/+",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "ec712872f3a99479",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 180,
+    "wires": [
+      [
+        "sim2n00000000005",
+        "sim2n00000000006"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000006",
+    "type": "debug",
+    "z": "sim2tab000000001",
+    "name": "petición recibida",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 380,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000005",
+    "type": "function",
+    "z": "sim2tab000000001",
+    "name": "Responder token + umbrales",
+    "func": "const sim = flow.get('sim');\nif (!sim) { node.warn('Pulsa el inject \"Config simulador\"'); return null; }\nconst host = msg.topic.split('/').pop();\nlet p = msg.payload;\nif (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { node.warn('Petición no es JSON: ' + p); } }\nconst quien = (p && typeof p === 'object') ? p[sim.campo_peticion] : p;\nif (sim.nombre_permitido !== '*' && quien !== sim.nombre_permitido) {\n    node.status({fill:'grey', shape:'ring', text:'ignorada: ' + host + ' (' + quien + ')'});\n    return null;\n}\nconst hosts = flow.get('hosts') || {};\nhosts[host] = { peticiones: (hosts[host]?.peticiones || 0) + 1, ultimo: null };\nflow.set('hosts', hosts);\nflow.set('ultimo_host', host);\nmsg.topic = sim.prefijo_config + host;\nmsg.payload = { nombre: quien, token: sim.token, temp: sim.umbral_temp, hum: sim.umbral_hum };   // mismo formato que el servidor real\nnode.status({fill:'green', shape:'dot', text:'token -> ' + host});\nconst log = { topic: 'peticion', payload: new Date().toLocaleTimeString('es-ES') + '  ' + host + ' pidió token (' + JSON.stringify(p) + ')  -> respondo ' + JSON.stringify(msg.payload) };\nreturn [msg, log];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 180,
+    "wires": [
+      [
+        "sim2n00000000007",
+        "sim2n00000000008"
+      ],
+      [
+        "sim2n00000000009"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000007",
+    "type": "mqtt out",
+    "z": "sim2tab000000001",
+    "name": "config -> placa (topic en msg)",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "ec712872f3a99479",
+    "x": 720,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000008",
+    "type": "debug",
+    "z": "sim2tab000000001",
+    "name": "config enviada",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 680,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000010",
+    "type": "mqtt in",
+    "z": "sim2tab000000001",
+    "name": "Datos de la placa",
+    "topic": "infind/sim/examen/envio/+",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "ec712872f3a99479",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 320,
+    "wires": [
+      [
+        "sim2n00000000011",
+        "sim2n00000000012"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000012",
+    "type": "debug",
+    "z": "sim2tab000000001",
+    "name": "envío recibido",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 370,
+    "y": 360,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000011",
+    "type": "function",
+    "z": "sim2tab000000001",
+    "name": "Validar mensaje",
+    "func": "const sim = flow.get('sim') || {};\nconst host = msg.topic.split('/').pop();\nconst errores = [];\nlet d = msg.payload;\nif (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { errores.push('no es JSON'); d = null; } }\nconst tipo = (v, t) => typeof v === t;\nif (d) {\n    if (!tipo(d.token, 'string')) errores.push('falta token');\n    else if (d.token !== sim.token) errores.push('token incorrecto: ' + d.token);\n    if (!d.sensor || !tipo(d.sensor.temp, 'number') || !tipo(d.sensor.hum, 'number')) errores.push('falta sensor.temp / sensor.hum numéricos');\n    if (!tipo(d.nombre, 'string')) errores.push('falta nombre');\n    if (!tipo(d.MAC, 'string') || !/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(d.MAC)) errores.push('MAC mal: ' + d.MAC);\n    if (!tipo(d.IP, 'string') || !/^\\d+\\.\\d+\\.\\d+\\.\\d+$/.test(d.IP)) errores.push('IP mal: ' + d.IP);\n    if (!tipo(d.alarma, 'boolean')) errores.push('alarma no es true/false');\n    const extra = Object.keys(d).filter(k => !['token','sensor','nombre','MAC','IP','alarma'].includes(k));\n    if (extra.length) errores.push('campos de más: ' + extra.join(','));\n    if (d.sensor && tipo(d.alarma, 'boolean')) {\n        const esperada = d.sensor.temp > sim.umbral_temp || d.sensor.hum > sim.umbral_hum;\n        if (esperada !== d.alarma) errores.push('alarma=' + d.alarma + ' pero debería ser ' + esperada + ' (umbrales ' + sim.umbral_temp + '/' + sim.umbral_hum + ')');\n    }\n}\n// tiempos\nconst hosts = flow.get('hosts') || {};\nconst h = hosts[host] || {};\nconst ahora = Date.now();\nlet dt = null, tiempo = '';\nif (h.ultimo) {\n    dt = (ahora - h.ultimo) / 1000;\n    const esperado = (d && d.alarma) ? 5 : 30;\n    const tol = sim.tolerancia_s ?? 2;\n    tiempo = dt.toFixed(1) + ' s (esperado ~' + esperado + ' s)';\n    // con alarma recién terminada puede tocar antes de 30 s: solo avisamos\n    if (Math.abs(dt - esperado) > tol && !(h.ultima_alarma && !(d && d.alarma))) errores.push('intervalo ' + tiempo);\n} else {\n    tiempo = 'primer mensaje';\n    if (!h.peticiones) errores.push('publica sin haber pedido token a este simulador');\n}\nh.ultimo = ahora; h.ultima_alarma = d ? d.alarma : null; h.total = (h.total || 0) + 1; h.fallos = (h.fallos || 0) + (errores.length ? 1 : 0);\nhosts[host] = h; flow.set('hosts', hosts);\n\nconst ok = errores.length === 0;\nconst t = new Date().toLocaleTimeString('es-ES');\nconst resumen = d && d.sensor ? ('T=' + d.sensor.temp + ' H=' + d.sensor.hum + ' alarma=' + d.alarma) : '';\nnode.status({fill: ok ? 'green' : 'red', shape:'dot', text: host + ': ' + (ok ? 'OK' : errores.length + ' error(es)')});\nconst linea = t + '  ' + host + '  ' + (ok ? '✅ OK' : '❌ ' + errores.join(' | ')) + '  · ' + resumen + ' · ' + tiempo;\nconst hist = flow.get('hist') || [];\nhist.unshift({ hora: t, host: host, resultado: ok ? 'OK' : errores.join(' | '), temp: d?.sensor?.temp, hum: d?.sensor?.hum, alarma: String(d?.alarma), intervalo: dt === null ? '-' : dt.toFixed(1) });\nflow.set('hist', hist.slice(0, 15));\nreturn [\n    { payload: linea },\n    { payload: flow.get('hist') },\n    { payload: 'Mensajes: ' + h.total + ' · con errores: ' + h.fallos }\n];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 370,
+    "y": 320,
+    "wires": [
+      [
+        "sim2n00000000013",
+        "sim2n00000000014"
+      ],
+      [
+        "sim2n00000000015"
+      ],
+      [
+        "sim2n00000000016"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000014",
+    "type": "debug",
+    "z": "sim2tab000000001",
+    "name": "resultado validación",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 640,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000017",
+    "type": "inject",
+    "z": "sim2tab000000001",
+    "name": "umbral temp 25",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.5,
+    "topic": "umbral_temp",
+    "payload": "25",
+    "payloadType": "num",
+    "x": 150,
+    "y": 460,
+    "wires": [
+      [
+        "sim2n00000000018",
+        "sim2n00000000019"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000020",
+    "type": "inject",
+    "z": "sim2tab000000001",
+    "name": "umbral hum 60",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.5,
+    "topic": "umbral_hum",
+    "payload": "60",
+    "payloadType": "num",
+    "x": 150,
+    "y": 520,
+    "wires": [
+      [
+        "sim2n00000000021",
+        "sim2n00000000019"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000018",
+    "type": "ui-slider",
+    "z": "sim2tab000000001",
+    "group": "sim2grpcfg000001",
+    "name": "Umbral temperatura (ºC)",
+    "label": "Umbral temperatura (ºC)",
+    "tooltip": "",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "passthru": false,
+    "outs": "end",
+    "topic": "umbral_temp",
+    "topicType": "str",
+    "thumbLabel": "true",
+    "showTicks": "always",
+    "min": 0,
+    "max": 50,
+    "step": "1",
+    "className": "",
+    "iconPrepend": "",
+    "iconAppend": "",
+    "color": "",
+    "colorTrack": "",
+    "colorThumb": "",
+    "showTextField": true,
+    "x": 380,
+    "y": 460,
+    "wires": [
+      [
+        "sim2n00000000019"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000021",
+    "type": "ui-slider",
+    "z": "sim2tab000000001",
+    "group": "sim2grpcfg000001",
+    "name": "Umbral humedad (%)",
+    "label": "Umbral humedad (%)",
+    "tooltip": "",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "passthru": false,
+    "outs": "end",
+    "topic": "umbral_hum",
+    "topicType": "str",
+    "thumbLabel": "true",
+    "showTicks": "always",
+    "min": 0,
+    "max": 100,
+    "step": "1",
+    "className": "",
+    "iconPrepend": "",
+    "iconAppend": "",
+    "color": "",
+    "colorTrack": "",
+    "colorThumb": "",
+    "showTextField": true,
+    "x": 380,
+    "y": 520,
+    "wires": [
+      [
+        "sim2n00000000019"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000019",
+    "type": "function",
+    "z": "sim2tab000000001",
+    "name": "Guardar umbrales",
+    "func": "const sim = flow.get('sim') || {};\nif (msg.topic === 'umbral_temp') sim.umbral_temp = Number(msg.payload);\nif (msg.topic === 'umbral_hum')  sim.umbral_hum  = Number(msg.payload);\nflow.set('sim', sim);\nnode.status({text: 'T>' + sim.umbral_temp + ' H>' + sim.umbral_hum});\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 640,
+    "y": 490,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sim2n00000000022",
+    "type": "ui-button",
+    "z": "sim2tab000000001",
+    "group": "sim2grpcfg000001",
+    "name": "Reenviar config",
+    "label": "Reenviar config a la placa",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "send",
+    "iconPosition": "left",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 160,
+    "y": 600,
+    "wires": [
+      [
+        "sim2n00000000023"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000023",
+    "type": "function",
+    "z": "sim2tab000000001",
+    "name": "Reenviar config",
+    "func": "const sim = flow.get('sim');\nconst host = flow.get('ultimo_host');\nif (!sim || !host) { node.warn('Aún no ha pedido token ninguna placa'); return null; }\nmsg.topic = sim.prefijo_config + host;\nmsg.payload = { token: sim.token, temp: sim.umbral_temp, hum: sim.umbral_hum };\nnode.status({text: 'reenviado a ' + host});\nreturn [msg, { payload: new Date().toLocaleTimeString('es-ES') + '  config reenviada a ' + host + ': ' + JSON.stringify(msg.payload) }];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 600,
+    "wires": [
+      [
+        "sim2n00000000007"
+      ],
+      [
+        "sim2n00000000009"
+      ]
+    ]
+  },
+  {
+    "id": "sim2n00000000009",
+    "type": "ui-text",
+    "z": "sim2tab000000001",
+    "group": "sim2grpest000001",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "name": "Última petición / config",
+    "label": "Última petición / config",
+    "format": "{{msg.payload}}",
+    "layout": "col-left",
+    "style": false,
+    "font": "",
+    "fontSize": 14,
+    "color": "#717171",
+    "wrapText": true,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 720,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000013",
+    "type": "ui-text",
+    "z": "sim2tab000000001",
+    "group": "sim2grpest000001",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "name": "Último mensaje",
+    "label": "Último mensaje",
+    "format": "{{msg.payload}}",
+    "layout": "col-left",
+    "style": false,
+    "font": "",
+    "fontSize": 14,
+    "color": "#717171",
+    "wrapText": true,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 650,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000016",
+    "type": "ui-text",
+    "z": "sim2tab000000001",
+    "group": "sim2grpest000001",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "name": "Contador",
+    "label": "Contador",
+    "format": "{{msg.payload}}",
+    "layout": "row-left",
+    "style": false,
+    "font": "",
+    "fontSize": 14,
+    "color": "#717171",
+    "wrapText": true,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 630,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "sim2n00000000015",
+    "type": "ui-table",
+    "z": "sim2tab000000001",
+    "group": "sim2grpest000001",
+    "name": "Historial",
+    "label": "Historial (últimos 15)",
+    "order": 4,
+    "width": 0,
+    "height": 0,
+    "maxrows": 15,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": false,
+    "selectionType": "none",
+    "columns": [],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "className": "",
+    "x": 620,
+    "y": 420,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sim2grpcfg000001",
+    "type": "ui-group",
+    "name": "Config del servidor simulado",
+    "page": "sim2page00000001",
+    "width": 4,
+    "height": 1,
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sim2grpest000001",
+    "type": "ui-group",
+    "name": "Lo que llega de la placa",
+    "page": "sim2page00000001",
+    "width": 8,
+    "height": 1,
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sim2page00000001",
+    "type": "ui-page",
+    "name": "Simulador Ej2",
+    "ui": "2199050df5addad0",
+    "path": "/simulador-ej2",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "9f97442a188a5d82",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 20,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  }
+]
