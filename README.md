@@ -30,7 +30,7 @@ Para importarlo: Menú ☰ → Import → pegar → Import → Deploy.
 |---|---|
 | `examen_esp32_limpio/` | **Versión para el examen**: sin comentarios, solo marcas `>>> AJUSTAR` |
 | `examen_esp32_final/` | La misma versión explicada línea a línea |
-| `examen_v2_corregido/` | **Examen real 30/11/2026 (v2)** corregido: topics `examen/v2/solicitud|configura|envio`, `{"nombre","id"}`, `temp_max`/`hum_max`, intervalos `sample_interval_s`/`periodic_interval_s` leídos de la config y modo `eco`/`normal` |
+| `examen_v2_corregido/` | **Examen real 30/11/2026 (v2)** corregido: topics `examen/v2/solicitud`, `configura`, `envio`, `{"nombre","id"}`, `temp_max`/`hum_max`, intervalos `sample_interval_s`/`periodic_interval_s` leídos de la config y modo `eco`/`normal` |
 
 Placa: **ESP32C3 Dev Module**, con USB CDC On Boot en *Enabled* y el monitor serie a 115200.
 Librerías: PubSubClient, ArduinoJson (v7) y DHT sensor library for ESPx.
